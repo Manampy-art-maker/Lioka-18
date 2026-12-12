@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="mg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lioka 18</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#151932">
+<style>
+:root{--bg:#151932;--card:#1f2447;--line:#343c70;--ink:#f4ecd8;--mute:#a1a9d6;--gold:#f0b95c;--ok:#7bd4a0;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Roboto,sans-serif}
+body{padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Georgia,'Times New Roman',serif;font-weight:600;margin:0}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 20px 6px}
+header h1{font-size:24px;letter-spacing:.3px}
+.pill{font-size:13px;padding:4px 12px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+.pill.on{color:var(--ok);border-color:var(--ok)}
+main{padding:8px 16px 16px;max-width:560px;margin:auto}
+section{display:none}section.act{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.today{padding:22px 20px;border-radius:22px;background:linear-gradient(160deg,#2a3068,#1f2447 70%);border-color:#4a5499}
+.today .d{color:var(--gold);font-size:15px}
+.today h2{font-size:27px;line-height:1.25;margin:4px 0 8px}
+.today p{margin:0;color:#dcd4c0;white-space:pre-wrap}
+.slots{display:flex;gap:8px;margin:14px 0}
+.slot{flex:1;text-align:center;padding:12px 4px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.slot b{display:block;font:600 22px Georgia,serif}
+.slot small{color:var(--mute);font-size:12px}
+.slot.done{opacity:.55}.slot.next{border-color:var(--gold)}.slot.off{opacity:.35}
+button{font:inherit;color:var(--ink);border:1px solid var(--line);background:var(--card);padding:13px 16px;border-radius:12px;width:100%;margin:6px 0;cursor:pointer}
+button.main{background:var(--gold);border-color:var(--gold);color:#1b1a14;font-weight:700;font-size:17px;padding:16px}
+button.stop{background:#7a2e3d;border-color:#a44}
+button.sm{width:auto;padding:8px 12px;margin:0;font-size:14px}
+input,textarea,select{font:inherit;color:var(--ink);background:#151932;border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:72px;resize:vertical;margin-top:8px}
+input[type=time]{width:auto;font-size:22px;font-family:Georgia,serif}
+input[type=range]{padding:0;accent-color:var(--gold)}
+label.row,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sw{appearance:none;width:50px;height:28px;border-radius:99px;background:#3a4278;position:relative;padding:0;border:0;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.15s}
+.sw:checked{background:var(--gold)}.sw:checked::after{left:25px}
+.mute{color:var(--mute);font-size:14px}
+.note{border-left:3px solid var(--gold);padding:2px 12px;color:var(--mute);font-size:14px;margin:12px 0}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#101328;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav a{flex:1;text-align:center;padding:14px 0;color:var(--mute);font-size:14px;text-decoration:none}
+nav a.act{color:var(--gold);box-shadow:inset 0 2px 0 var(--gold)}
+#ring{position:fixed;inset:0;z-index:9;background:radial-gradient(circle at 50% 30%,#3a4290,#151932 70%);display:none;flex-direction:column;justify-content:center;padding:28px;text-align:center;padding-top:calc(28px + env(safe-area-inset-top))}
+#ring.show{display:flex}
+#ring .t{font:600 56px Georgia,serif;color:var(--gold)}
+#ring h2{font-size:30px;margin:10px 0}
+#ring p{color:#e6dec9;white-space:pre-wrap;max-height:30vh;overflow:auto}
+.pulse{width:84px;height:84px;margin:0 auto 14px;border-radius:50%;border:3px solid var(--gold);animation:p 1.4s ease-out infinite}
+@keyframes p{0%{box-shadow:0 0 0 0 #f0b95c88}100%{box-shadow:0 0 0 38px #f0b95c00}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+.song{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.song:first-of-type{border-top:0}.song span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+input[type=radio]{width:20px;height:20px;accent-color:var(--gold);flex:none;padding:0}
+</style>
+</head>
+<body>
+<header><h1>Lioka 18</h1><span class="pill" id="st">Tsy mandeha</span></header>
+<main>
+
+<section id="s-home" class="act">
+  <div class="card today"><div class="d" id="hd"></div><h2 id="ht"></h2><p id="hp"></p></div>
+  <div class="slots" id="slots"></div>
+  <button class="main" id="arm"></button>
+  <button id="test">Andramo ny feo</button>
+  <div class="note" id="warn">Avelao misokatra ity application ity (afaka mandeha ao ambadika) mba hirehitra ny réveil. Rehefa voasokatra tanteraka ny application dia mety tsy hikiririoka izy. Azonao ampiana alarma amin'ny application « Horloge » ny findainao ho fiarovana.</div>
+</section>
+
+<section id="s-times">
+  <h3>Ora telo isan'andro</h3>
+  <div id="times"></div>
+  <div class="card row"><span>Averina afaka</span>
+    <select id="snz" style="width:auto"><option value="3">3 min</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option></select></div>
+  <p class="mute">Mitovy ny ora isan'andro. Ny alarma tsy voatosika dia mitsahatra (tsy mikiririoka).</p>
+</section>
+
+<section id="s-days">
+  <h3>Lohahevitry ny vavaka isan'andro</h3>
+  <p class="mute">Ovay araka ny tianao ny lohateny sy ny andininy na ny fangatahana.</p>
+  <div id="days"></div>
+  <button id="reset" class="sm" style="margin-top:12px">Averina ny lohateny voalohany</button>
+</section>
+
+<section id="s-sound">
+  <h3>Feo</h3>
+  <div class="card">
+    <div class="row"><span>Hery ny feo</span><span class="mute" id="vl"></span></div>
+    <input type="range" id="vol" min="0.3" max="1" step="0.05">
+    <p class="mute" style="margin:8px 0 0">Ampitomboy any amin'ny findainao ihany koa ny volume « Alarma / Média ».</p>
+  </div>
+  <div class="card" id="snd"></div>
+  <input type="file" id="file" accept="audio/mpeg,audio/*" multiple hidden>
+  <button id="add">+ Ampidiro hira (mp3)</button>
+  <button id="test2">Andramo ny feo voafidy</button>
+</section>
+</main>
+
+<nav>
+  <a href="#" data-t="home" class="act">Anio</a>
+  <a href="#" data-t="times">Ora</a>
+  <a href="#" data-t="days">Andro</a>
+  <a href="#" data-t="sound">Feo</a>
+</nav>
+
+<div id="ring" role="alertdialog" aria-live="assertive">
+  <div class="pulse"></div>
+  <div class="t" id="rt"></div>
+  <h2 id="rh"></h2><p id="rp"></p>
+  <button class="main" id="rdone" style="margin-top:22px">Amena · vita ny vavaka</button>
+  <button id="rsnz">Averina afaka minitra vitsy</button>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const DAYS=['Alatsinainy','Talata','Alarobia','Alakamisy','Zoma','Asabotsy','Alahady'];
+const TITLES=["Vavaka hoan'ny vady","Vavaka hoan'i Phanuella","Vavaka hoan'i Abimaël","Vavaka hoan'i Arielle","Vavaka hoan'ny asa fanompoana","Vavaka hoan'ny tokantrano","Vavaka hoan'ny fanazana"];
+const defDays=()=>TITLES.map(t=>({title:t,text:''}));
+const DEF={days:defDays(),times:[{t:'06:00',on:true},{t:'12:00',on:true},{t:'18:00',on:true}],sound:'builtin',vol:1,snooze:5,armed:false};
+let S=Object.assign({},DEF,JSON.parse(localStorage.getItem('vavaka.v1')||'{}'));
+let fired=JSON.parse(localStorage.getItem('vavaka.fired')||'{}');
+const save=()=>localStorage.setItem('vavaka.v1',JSON.stringify(S));
+const dayIdx=d=>(d.getDay()+6)%7;
+
+/* ---------- mp3 storage (IndexedDB, hors ligne) ---------- */
+const db=new Promise((res,rej)=>{const r=indexedDB.open('vavaka',1);r.onupgradeneeded=()=>r.result.createObjectStore('s',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const idb=async(mode,f)=>{const d=await db;return new Promise((res,rej)=>{const t=d.transaction('s',mode);const q=f(t.objectStore('s'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
+let songs=[];
+const loadSongs=async()=>{try{songs=(await idb('readonly',s=>s.getAll()))||[]}catch(e){songs=[]}};
+
+/* ---------- audio ---------- */
+let ctx,master,comp,cur,loopT,keep;
+function ac(){
+  if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();comp=ctx.createDynamicsCompressor();master=ctx.createGain();master.connect(comp);comp.connect(ctx.destination)}
+  if(ctx.state!=='running')ctx.resume();
+  master.gain.value=S.vol*1.6;return ctx;
+}
+function bell(){
+  const c=ac(),t0=c.currentTime,seq=[659.25,783.99,987.77,1318.5,987.77,783.99,659.25,1046.5];
+  seq.forEach((f,i)=>[1,2,3.01].forEach((h,k)=>{
+    const o=c.createOscillator(),g=c.createGain(),s=t0+i*.42;
+    o.type=k?'sine':'triangle';o.frequency.value=f*h;
+    g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.7/(h*h),s+.02);g.gain.exponentialRampToValueAtTime(.0008,s+1.8);
+    o.connect(g);g.connect(master);o.start(s);o.stop(s+1.9);
+  }));
+}
+async function play(){
+  stopSound();ac();
+  const s=songs.find(x=>x.id===S.sound);
+  if(s){
+    try{
+      const b=await ctx.decodeAudioData(await s.blob.arrayBuffer());
+      cur=ctx.createBufferSource();cur.buffer=b;cur.loop=true;cur.connect(master);cur.start();return;
+    }catch(e){}
+  }
+  bell();loopT=setInterval(bell,3600);
+}
+function stopSound(){clearInterval(loopT);loopT=0;if(cur){try{cur.stop()}catch(e){}cur=null}}
+function keepAlive(on){ // oscillateur quasi silencieux : garde la page active en arrière-plan
+  if(on&&!keep){ac();keep=ctx.createOscillator();const g=ctx.createGain();g.gain.value=.00001;keep.connect(g);g.connect(ctx.destination);keep.start()}
+  if(!on&&keep){try{keep.stop()}catch(e){}keep=null}
+}
+let wl;async function wake(){try{if(S.armed&&!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen');wl.onrelease=()=>wl=null}}catch(e){}}
+
+/* ---------- sonnerie ---------- */
+let ringing=null,snoozeAt=0,snoozeSlot=0;
+async function ring(slot,test){
+  const d=new Date(),dd=S.days[dayIdx(d)],time=test?pad(d.getHours())+':'+pad(d.getMinutes()):S.times[slot].t;
+  ringing={slot,test};
+  $('#rt').textContent=time;$('#rh').textContent=dd.title;$('#rp').textContent=dd.text||'';
+  $('#rsnz').textContent=`Averina afaka ${S.snooze} minitra`;$('#rsnz').style.display=test?'none':'';
+  $('#ring').classList.add('show');
+  play();navigator.vibrate&&navigator.vibrate([600,300,600,300,600,300,900]);
+  if(document.hidden&&'Notification' in window&&Notification.permission==='granted'){
+    try{const r=await navigator.serviceWorker.ready;r.showNotification(dd.title,{body:'Fotoana hivavaka · '+time,tag:'vavaka',requireInteraction:true,vibrate:[500,200,500],icon:'icon-192.png'})}catch(e){}
+  }
+}
+function endRing(){stopSound();navigator.vibrate&&navigator.vibrate(0);$('#ring').classList.remove('show');ringing=null;
+  navigator.serviceWorker&&navigator.serviceWorker.ready.then(r=>r.getNotifications({tag:'vavaka'}).then(a=>a.forEach(n=>n.close()))).catch(()=>{})}
+$('#rdone').onclick=()=>{snoozeAt=0;endRing();render()};
+$('#rsnz').onclick=()=>{snoozeSlot=ringing.slot;snoozeAt=Date.now()+S.snooze*60000;endRing()};
+
+/* ---------- planificateur ---------- */
+function check(){
+  if(!S.armed||ringing)return;
+  const now=new Date(),key=now.toDateString();
+  for(const k in fired)if(!k.startsWith(key))delete fired[k];
+  if(snoozeAt&&Date.now()>=snoozeAt){snoozeAt=0;ring(snoozeSlot);return}
+  S.times.forEach((x,i)=>{
+    if(!x.on)return;
+    const [h,m]=x.t.split(':').map(Number),sch=new Date();sch.setHours(h,m,0,0);
+    const late=now-sch;
+    if(late>=0&&late<10*60000&&!fired[key+i]){fired[key+i]=1;localStorage.setItem('vavaka.fired',JSON.stringify(fired));ring(i)}
+  });
+}
+setInterval(()=>{check();if(!ringing)render(true)},1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){wake();check()}});
+
+/* ---------- affichage ---------- */
+function render(light){
+  const d=new Date(),dd=S.days[dayIdx(d)];
+  $('#hd').textContent=DAYS[dayIdx(d)]+' · '+pad(d.getHours())+':'+pad(d.getMinutes());
+  $('#ht').textContent=dd.title;$('#hp').textContent=dd.text;$('#hp').style.display=dd.text?'':'none';
+  const nowM=d.getHours()*60+d.getMinutes();let nxt=-1;
+  S.times.forEach((x,i)=>{const [h,m]=x.t.split(':').map(Number);if(nxt<0&&x.on&&h*60+m>nowM)nxt=i});
+  $('#slots').innerHTML=S.times.map((x,i)=>{const [h,m]=x.t.split(':').map(Number);
+    const c=!x.on?'off':(h*60+m<=nowM?'done':(i===nxt?'next':''));
+    return `<div class="slot ${c}"><b>${x.t}</b><small>${!x.on?'tsy mandeha':c==='done'?'vita':c==='next'?'manaraka':'ho avy'}</small></div>`}).join('');
+  $('#st').textContent=S.armed?'Mandeha':'Tsy mandeha';$('#st').className='pill'+(S.armed?' on':'');
+  $('#arm').textContent=S.armed?'Ajanony ny réveil':'Alefaso ny réveil';
+  $('#arm').className=S.armed?'':'main';
+  if(light)return;
+  $('#times').innerHTML=S.times.map((x,i)=>`<div class="card row"><div><div class="mute">Vavaka faha-${i+1}</div><input type="time" data-i="${i}" value="${x.t}"></div><input type="checkbox" class="sw" data-on="${i}" ${x.on?'checked':''} aria-label="Alefaso"></div>`).join('');
+  $('#snz').value=S.snooze;
+  $('#days').innerHTML=S.days.map((x,i)=>`<div class="card"><div class="mute">${DAYS[i]}</div><input data-ti="${i}" value="${esc(x.title)}" aria-label="Lohateny"><textarea data-tx="${i}" placeholder="Andininy na fangatahana (tsy voatery)">${esc(x.text)}</textarea></div>`).join('');
+  $('#vol').value=S.vol;$('#vl').textContent=Math.round(S.vol*100)+'%';
+  $('#snd').innerHTML=`<label class="song"><input type="radio" name="sn" value="builtin" ${S.sound==='builtin'?'checked':''}><span>Rindrina (feo natoraly)</span></label>`+
+    songs.map(s=>`<div class="song"><input type="radio" name="sn" value="${s.id}" ${S.sound===s.id?'checked':''}><span>${esc(s.name)}</span><button class="sm" data-del="${s.id}">Fafao</button></div>`).join('');
+}
+/* ---------- évènements ---------- */
+$$('nav a').forEach(a=>a.onclick=e=>{e.preventDefault();$$('nav a').forEach(x=>x.classList.toggle('act',x===a));$$('section').forEach(s=>s.classList.toggle('act',s.id==='s-'+a.dataset.t))});
+$('#arm').onclick=async()=>{
+  S.armed=!S.armed;save();
+  if(S.armed){ac();keepAlive(true);wake();if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()}
+  else{keepAlive(false);if(wl){wl.release();wl=null}}
+  render();
+};
+$('#test').onclick=$('#test2').onclick=()=>ring(0,true);
+$('#times').addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.i!=null&&t.value){S.times[t.dataset.i].t=t.value;delete fired[new Date().toDateString()+t.dataset.i]}
+  if(t.dataset.on!=null)S.times[t.dataset.on].on=t.checked;
+  save();render()});
+$('#snz').onchange=e=>{S.snooze=+e.target.value;save()};
+$('#days').addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.ti!=null)S.days[t.dataset.ti].title=t.value;
+  if(t.dataset.tx!=null)S.days[t.dataset.tx].text=t.value;save()});
+$('#reset').onclick=()=>{if(confirm('Averina ny lohateny voalohany ?')){S.days=defDays();save();render()}};
+$('#vol').oninput=e=>{S.vol=+e.target.value;$('#vl').textContent=Math.round(S.vol*100)+'%';if(master)master.gain.value=S.vol*1.6;save()};
+$('#snd').addEventListener('change',e=>{if(e.target.name==='sn'){S.sound=e.target.value;save()}});
+$('#snd').addEventListener('click',async e=>{const id=e.target.dataset.del;if(!id)return;
+  await idb('readwrite',s=>s.delete(id));if(S.sound===id){S.sound='builtin';save()}await loadSongs();render()});
+$('#add').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{
+  for(const f of e.target.files)await idb('readwrite',s=>s.put({id:'m'+Date.now()+Math.random().toString(36).slice(2,6),name:f.name.replace(/\.[^.]+$/,''),blob:f}));
+  e.target.value='';await loadSongs();render()};
+
+/* ---------- démarrage ---------- */
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(S.armed){S.armed=false;save()} // l'audio doit être réactivé par un geste après réouverture
+loadSongs().then(()=>render());
+</script>
+</body>
+</html>
